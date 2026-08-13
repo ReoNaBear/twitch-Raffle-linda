@@ -396,7 +396,7 @@
         <div class="btn-group" role="group" aria-label="Basic outlined example">
           <div class="col-6">
             <button type="button" class="copy btn multipleTransformBtn" style="background-color: #D2BBF2; color: #000;"
-              disabled>已中獎數:<span class="draw-LabelA"> 蘿蔔飯友</span>:<span class="draw-AmountA">0</span> <span class="draw-LabelB"> 搖搖樂</span>:<span class="draw-AmountB">0</span> </button>
+              disabled>已中獎數:<span class="draw-LabelA"> 鋁合金掛軸</span>:<span class="draw-AmountA">0</span> <span class="draw-LabelB"> 毛巾</span>:<span class="draw-AmountB">0</span> </button>
           </div>
           <div class="col-6">
             <input type="checkbox" class="btn-check" id="btncheck1" autocomplete="off" checked>
@@ -428,10 +428,10 @@
           當前獎項
         </div>
         <select class="form-select" aria-label="Default select example">
-          <option selected value="A">蘿蔔飯友</option>
-          <option value="B">搖搖樂</option>
-          <option value="C">鴨舌帽</option>
-          <option value="D">開瓶器吊飾</option>
+          <option selected value="A">鋁合金掛軸</option>
+          <option value="B">毛巾</option>
+          <option value="C">LED磁吸小燈箱</option>
+          <option value="D">金屬徽章</option>
         </select>
       </div>
       <h5 style=" text-align: center;"><i class="fa-solid fa-face-smile-wink"></i> 小提示: 點擊右方把手即可開始抽獎</h5>
@@ -562,7 +562,7 @@
   })
 
   // 初始抽獎動畫
-  let text = '四週年快樂!!';  // The message displayed
+  let text = '生日快樂!!';  // The message displayed
   let chars = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890() ';  // All possible Charactrers
   let scale = 40;  // Font size and overall scale
   let breaks = 0.003;  // Speed loss per frame
@@ -609,7 +609,7 @@
               setWinnerList(drawList[0])
             } else {
               toastr.error('請輸入抽獎名單或所有參與者皆已中獎')
-              text = '泥泥四週年大快樂!!!~'
+              text = '泥泥生日大快樂!!!~'
               nowPlaying = false
             }
             drawAnimationDetail(text)
