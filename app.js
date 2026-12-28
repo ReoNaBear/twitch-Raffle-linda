@@ -86,7 +86,6 @@
 
     awardSelect: document.getElementById('awardSelect'),
     slotStatusHint: document.getElementById('slotStatusHint'),
-    rngBadge: document.getElementById('rngBadge'),
     slotCanvas: document.getElementById('slotCanvas'),
     leverBtn: document.getElementById('leverBtn'),
     leverCaption: document.getElementById('leverCaption'),
@@ -443,7 +442,6 @@
       }
       return num - 1;
     } catch (_) {
-      showToast('random.org 暫時無法連線，已自動改用本機安全亂數', 'warning', 3600);
       return cryptoRandomInt(max);
     } finally {
       clearTimeout(timer);
@@ -673,9 +671,6 @@
   // ---------- Rendering ----------
   function renderHeader() {
     el.siteTitle.textContent = state.config.title;
-    el.rngBadge.textContent = state.config.rngMode === 'crypto'
-      ? '本機安全亂數 crypto'
-      : 'random.org + 本機備援';
   }
 
   function renderMode() {
