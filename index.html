@@ -396,7 +396,7 @@
         <div class="btn-group" role="group" aria-label="Basic outlined example">
           <div class="col-6">
             <button type="button" class="copy btn multipleTransformBtn" style="background-color: #D2BBF2; color: #000;"
-              disabled>已中獎數:<span class="draw-LabelA"> 蘿蔔飯友</span>:<span class="draw-AmountA">0</span> <span class="draw-LabelB"> 搖搖樂</span>:<span class="draw-AmountB">0</span> </button>
+              disabled>已中獎數:<span class="draw-LabelA"> 地墊</span>:<span class="draw-AmountA">0</span> <span class="draw-LabelB"> 飲料提袋</span>:<span class="draw-AmountB">0</span> </button>
           </div>
           <div class="col-6">
             <input type="checkbox" class="btn-check" id="btncheck1" autocomplete="off" checked>
@@ -428,10 +428,11 @@
           當前獎項
         </div>
         <select class="form-select" aria-label="Default select example">
-          <option selected value="A">蘿蔔飯友</option>
-          <option value="B">搖搖樂</option>
-          <option value="C">鴨舌帽</option>
-          <option value="D">開瓶器吊飾</option>
+          <option selected value="A">地墊</option>
+          <option value="B">飲料提袋</option>
+          <option value="C">泥流飄帶</option>
+          <option value="D">悠遊卡貼</option>
+          <option value="E">摺疊氣囊鏡梳</option>
         </select>
       </div>
       <h5 style=" text-align: center;"><i class="fa-solid fa-face-smile-wink"></i> 小提示: 點擊右方把手即可開始抽獎</h5>
@@ -505,12 +506,7 @@
       awardChange = false
       newAward = ''
     }
-    if (awardTitle.value === 'A' || awardTitle.value === 'C') {
-      nowAwardSide = false
-      
-    } else {
-      nowAwardSide = true
-    }
+    nowAwardSide = awardTitle.selectedIndex % 2 !== 0
   })
 
   //拉霸動畫控制
@@ -562,7 +558,7 @@
   })
 
   // 初始抽獎動畫
-  let text = '四週年快樂!!';  // The message displayed
+  let text = '五週年快樂!!';  // The message displayed
   let chars = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890() ';  // All possible Charactrers
   let scale = 40;  // Font size and overall scale
   let breaks = 0.003;  // Speed loss per frame
@@ -609,7 +605,7 @@
               setWinnerList(drawList[0])
             } else {
               toastr.error('請輸入抽獎名單或所有參與者皆已中獎')
-              text = '泥泥四週年大快樂!!!~'
+              text = '泥泥五週年大快樂!!!~'
               nowPlaying = false
             }
             drawAnimationDetail(text)
@@ -798,146 +794,88 @@
     }
   }
 
+  function getSectionRange(list, header) {
+    let start = list.indexOf(header)
+    if (start === -1) {
+      return { start: -1, end: -1 }
+    }
+    let end = list.length
+    for (let i = start + 1; i < list.length; i++) {
+      if (list[i].includes('=====')) {
+        end = i
+        break
+      }
+    }
+    return { start, end }
+  }
+
+  function insertWinnerToList(list, header, winnerName) {
+    let range = getSectionRange(list, header)
+    if (range.start === -1) {
+      list.push(header)
+      list.push(winnerName)
+      return 1
+    }
+    list.splice(range.end, 0, winnerName)
+    return range.end - range.start
+  }
+
+  function removeLastWinnerFromSection(list, header) {
+    let range = getSectionRange(list, header)
+    if (range.start === -1) {
+      list.push(header)
+      return { lastPerson: header, count: 0 }
+    }
+    if (range.end === range.start + 1) {
+      return { lastPerson: header, count: 0 }
+    }
+    let removed = list.splice(range.end - 1, 1)
+    return { lastPerson: removed[0], count: range.end - range.start - 2 }
+  }
+
+  function countSectionWinners(list, targetLabel) {
+    let range = getSectionRange(list, `=====${targetLabel.trim()}=====`)
+    if (range.start !== -1) {
+      return range.end - range.start - 1
+    }
+    let count = 0
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i].includes('=====')) {
+        count += 1
+      } else {
+        count = 0
+      }
+    }
+    return count
+  }
+
   //將新的中獎者加入名單
   function setWinnerList(winner) {
-    winnerNames.push(winner.trim().split(/\s+/)[1])
-    let options = awardTitle.querySelectorAll('option')
+    let winnerName = winner.trim().split(/\s+/)[1]
+    winnerNames.push(winnerName)
     let label = awardTitle.querySelector('option:checked').innerText
-    let indexOfA = winnerListA.indexOf(`=====${awardTitle.querySelector('option[value="A"]').innerText}=====`)
-    let indexOfC = winnerListA.indexOf(`=====${awardTitle.querySelector('option[value="C"]').innerText}=====`)
-    let indexOfB = winnerListB.indexOf(`=====${awardTitle.querySelector('option[value="B"]').innerText}=====`)
-    let indexOfD = winnerListB.indexOf(`=====${awardTitle.querySelector('option[value="D"]').innerText}=====`)
-    
+    let header = `=====${label}=====`
+
     if (awardChange) {
       nowAward = newAward
       awardChange = false
       newAward = ''
-      if (!nowAwardSide) {
-        console.log(`當前獎項 ${label} 準備抽出第${drawAmountA + 1}個幸運兒`);
-        console.log(winner);
-        let indexOfEnd = winnerListA.length - 1
-        if (!winnerListA.includes(`=====${label}=====`)) {
-          drawAmountA = 0 + 1
-          winnerListA.push(`=====${label}=====`)
-          winnerListA.push(winner.trim().split(/\s+/)[1])
-        } else {
-          if (indexOfA >= 0 && indexOfC >= 0) {
-            if (indexOfA > indexOfC) {
-              if (awardTitle.value === 'A') {
-                winnerListA.push(winner.trim().split(/\s+/)[1])
-                drawAmountA = indexOfEnd - indexOfA
-              } else if (awardTitle.value === 'C') {
-                winnerListA.splice(indexOfA, 0, winner.trim().split(/\s+/)[1])
-                drawAmountA = indexOfA - indexOfC
-              }
-            } else if (indexOfA < indexOfC) {
-              if (awardTitle.value === 'A') {
-                winnerListA.splice(indexOfC, 0, winner.trim().split(/\s+/)[1])
-                drawAmountA = indexOfC - indexOfA
-              } else if (awardTitle.value === 'C') {
-                winnerListA.push(winner.trim().split(/\s+/)[1])
-                drawAmountA = indexOfEnd - indexOfC + 1
-              }
-            }
-          } else if (indexOfA >= 0) {
-            drawAmountA = indexOfEnd - indexOfA + 1
-            winnerListA.push(winner.trim().split(/\s+/)[1])
-          } else if (indexOfC >= 0) {
-            winnerListA.push(winner.trim().split(/\s+/)[1])
-            drawAmountA = indexOfEnd - indexOfC + 1
-          }
-        }
-        drawLabelA.innerText = label
-        nowDrawNumberA.innerText = drawAmountA
-      } else {
-        console.log(`當前獎項 ${label} 準備抽出第${drawAmountB + 1}個幸運兒`);
-        console.log(winner);
-        let indexOfEnd = winnerListB.length - 1
-        if (!winnerListB.includes(`=====${label}=====`)) {
-          drawAmountB = 0 + 1
-          winnerListB.push(`=====${label}=====`)
-          winnerListB.push(winner.trim().split(/\s+/)[1])
-        } else {
-          if (indexOfB >= 0 && indexOfD >= 0) {
-            if (indexOfB > indexOfD) {
-              if (awardTitle.value === 'B') {
-                winnerListB.push(winner.trim().split(/\s+/)[1])
-                drawAmountB = indexOfEnd - indexOfB + 1
-              } else if (awardTitle.value === 'D') {
-                winnerListB.splice(indexOfB, 0, winner.trim().split(/\s+/)[1])
-                drawAmountB = indexOfB - indexOfD
-              }
-            } else if (indexOfB < indexOfD) {
-              if (awardTitle.value === 'B') {
-                drawAmountB = indexOfD - indexOfB
-                winnerListB.splice(indexOfD, 0, winner.trim().split(/\s+/)[1])
-              } else if (awardTitle.value === 'D') {
-                winnerListB.push(winner.trim().split(/\s+/)[1])
-                drawAmountB = indexOfEnd - indexOfD + 1
-              }
-            }
-          } else if (indexOfB >= 0) {
-            winnerListB.push(winner.trim().split(/\s+/)[1])
-            drawAmountB = indexOfEnd - indexOfB + 1
-          } else if (indexOfD >= 0) {
-            drawAmountB = indexOfEnd - indexOfD + 1
-            winnerListB.push(winner.trim().split(/\s+/)[1])
-          }
-        }
-        drawLabelB.innerText = label
-        nowDrawNumberB.innerText = drawAmountB
-      }
-    } else {
-      if (!nowAwardSide) {
-        console.log(`當前獎項 ${label} 準備抽出第${drawAmountA + 1}個幸運兒`);
-        console.log(winner);
-        drawAmountA += 1
-        nowDrawNumberA.innerText = drawAmountA
-        drawLabelA.innerText = label
-        if (!winnerListA.includes(`=====${label}=====`)) {
-          winnerListA.push(`=====${label}=====`)
-        }
-        if (awardTitle.value === 'A') {
-          if (indexOfA > indexOfC || indexOfC === -1) {
-            winnerListA.push(winner.trim().split(/\s+/)[1])
-          } else if (indexOfC > indexOfA) {
-            winnerListA.splice(indexOfC, 0, winner.trim().split(/\s+/)[1])
-          }
-        } else if (awardTitle.value === 'C') {
-          if (indexOfC > indexOfA || indexOfA === -1) {
-            winnerListA.push(winner.trim().split(/\s+/)[1])
-          } else if (indexOfA > indexOfC) {
-            winnerListA.splice(indexOfA, 0, winner.trim().split(/\s+/)[1])
-          }
-        }
+    }
 
-      } else {
-        console.log(`當前獎項 ${label} 準備抽出第${drawAmountB + 1}個幸運兒`);
-        console.log(winner);
-        drawAmountB += 1
-        nowDrawNumberB.innerText = drawAmountB
-        drawLabelB.innerText = label
-        if (!winnerListB.includes(`=====${label}=====`)) {
-          winnerListB.push(`=====${label}=====`)
-        }
-        if (awardTitle.value === 'B') {
-          if (indexOfB > indexOfD || indexOfD === -1) {
-            winnerListB.push(winner.trim().split(/\s+/)[1])
-          } else if (indexOfD > indexOfB) {
-            winnerListB.splice(indexOfD, 0, winner.trim().split(/\s+/)[1])
-          }
-        } else if (awardTitle.value === 'D') {
-          if (indexOfD > indexOfB || indexOfB === -1) {
-            winnerListB.push(winner.trim().split(/\s+/)[1])
-          } else if (indexOfB > indexOfD) {
-            winnerListB.splice(indexOfB, 0, winner.trim().split(/\s+/)[1])
-          }
-        }
-      }
+    if (!nowAwardSide) {
+      drawAmountA = insertWinnerToList(winnerListA, header, winnerName)
+      console.log(`當前獎項 ${label} 準備抽出第${drawAmountA}個幸運兒`);
+      console.log(winner);
+      drawLabelA.innerText = label
+      nowDrawNumberA.innerText = drawAmountA
+    } else {
+      drawAmountB = insertWinnerToList(winnerListB, header, winnerName)
+      console.log(`當前獎項 ${label} 準備抽出第${drawAmountB}個幸運兒`);
+      console.log(winner);
+      drawLabelB.innerText = label
+      nowDrawNumberB.innerText = drawAmountB
     }
     renewWinnerForm()
-
-
   }
   //重新整理得獎者名單
   function renewWinnerForm(fast) {
@@ -1003,181 +941,56 @@
   //儲存中獎名單
   function saveWinnerList(reverse) {
     let label = awardTitle.querySelector('option:checked').innerText
-    let indexOfA = winnerListA.indexOf(`=====${awardTitle.querySelector('option[value="A"]').innerText}=====`)
-    let indexOfC = winnerListA.indexOf(`=====${awardTitle.querySelector('option[value="C"]').innerText}=====`)
-    let indexOfB = winnerListB.indexOf(`=====${awardTitle.querySelector('option[value="B"]').innerText}=====`)
-    let indexOfD = winnerListB.indexOf(`=====${awardTitle.querySelector('option[value="D"]').innerText}=====`)
-    let lastPerson = ''
-    if (!!winnerFormEditA.value || !!winnerFormEditB.value) {
-      let hasSeparate = false
-      let newWinnerList = []
-      let count = 0
-      if(!reverse){
-        let countA = 0
-        let countB = 0
-        let separateA = winnerFormEditA.value.trim().split(/\s+/)
-        let separateB = winnerFormEditB.value.trim().split(/\s+/)
+    let header = `=====${label}=====`
+    if (!reverse) {
+      if (!!winnerFormEditA.value.trim() || !!winnerFormEditB.value.trim()) {
+        winnerListA = winnerFormEditA.value.trim() ? winnerFormEditA.value.trim().split(/\s+/) : []
+        winnerListB = winnerFormEditB.value.trim() ? winnerFormEditB.value.trim().split(/\s+/) : []
+        let targetList = nowAwardSide ? winnerListB : winnerListA
+        if (!targetList.includes(header)) {
+          targetList.push(header)
+        }
+        drawAmountA = countSectionWinners(winnerListA, drawLabelA.innerText)
+        drawAmountB = countSectionWinners(winnerListB, drawLabelB.innerText)
+        nowDrawNumberA.innerText = drawAmountA
+        nowDrawNumberB.innerText = drawAmountB
+        winnerNames = winnerListA.concat(winnerListB)
+      } else {
         winnerListA = []
         winnerListB = []
-        for (let i = 0; i < separateA.length; i++) {
-          winnerListA.push(separateA[i])
-          if (!separateA[i].includes('=====')) {
-            countA = countA +1
-          }
-          else {
-            countA = 0
-            if (separateA[i] === `=====${label}=====`) {
-              hasSeparate = true
-            }
-          }
-        }
-        if (!hasSeparate && !nowAwardSide) {
-          winnerListA.push(`=====${label}=====`)
-        }
-        nowDrawNumberA.innerText = countA
-
-        for (let i = 0; i < separateB.length; i++) {
-          winnerListB.push(separateB[i])
-          if (!separateB[i].includes('=====')) {
-            countB = countB +1
-          }
-          else {
-            countB = 0
-            if (separateB[i] === `=====${label}=====`) {
-              hasSeparate = true
-            }
-          }
-        }
-        if (!hasSeparate && nowAwardSide) {
-          winnerListB.push(`=====${label}=====`)
-        }
-        drawAmountA = countA
-        drawAmountB = countB
-        nowDrawNumberB.innerText = countB
-        newWinnerList = winnerListA.concat(winnerListB)
-        winnerNames = newWinnerList
-      } else {
         if (nowAwardSide) {
-          let separate = winnerFormEditB.value.trim().split(/\s+/)
-          if (awardTitle.value === 'B') {
-            if (indexOfB > indexOfD || indexOfD === -1) {
-              let remove = separate.splice(-1, 1)
-              lastPerson = remove[0]
-              count = separate.length - indexOfB - 1
-            } else if (indexOfD > indexOfB) {
-              let remove = separate.splice(indexOfD - 1, 1)
-              lastPerson = remove[0]
-              count = indexOfD - 2
-            }
-          } else if (awardTitle.value === 'D') {
-            if (indexOfD > indexOfB || indexOfB === -1) {
-              let remove = separate.splice(-1, 1)
-              lastPerson = remove[0]
-              count = separate.length - indexOfD - 1
-            } else if (indexOfB > indexOfD) {
-              let remove = separate.splice(indexOfB - 1, 1)
-              lastPerson = remove[0]
-              count = indexOfB - 2
-            }
-          }
-          for (let i = 0; i < separate.length; i++) {
-            if (!separate[i].includes('=====')) {
-              if(!reverse){
-                count = count +1
-              }
-              newWinnerList.push(separate[i])
-            }
-            else {
-              newWinnerList.push(separate[i])
-              if(!reverse){
-                count = 0
-              }
-              if (separate[i] === `=====${label}=====`) {
-                hasSeparate = true
-              }
-            }
-          }
-          if (!hasSeparate) {
-            newWinnerList.push(`=====${label}=====`)
-            drawAmountB = 0
-          } else {
-            drawAmountB = count
-          }
-          nowDrawNumberB.innerText = drawAmountB
-          winnerListB = newWinnerList
-          drawLabelB.innerText = label
+          winnerListB = [header]
         } else {
-          let separate = winnerFormEditA.value.trim().split(/\s+/)
-          if (awardTitle.value === 'A') {
-            if (indexOfA > indexOfC || indexOfC === -1) {
-              let remove = separate.splice(-1, 1)
-              lastPerson = remove[0]
-              count = separate.length - indexOfA - 1
-            } else if (indexOfC > indexOfA) {
-              let remove = separate.splice(indexOfC - 1, 1)
-              lastPerson = remove[0]
-              count = indexOfC - 2
-            }
-          } else if (awardTitle.value === 'C') {
-            if (indexOfC > indexOfA || indexOfA === -1) {
-              let remove = separate.splice(-1, 1)
-              lastPerson = remove[0]
-              count = separate.length - indexOfC - 1
-            } else if (indexOfA > indexOfC) {
-              let remove = separate.splice(indexOfA - 1, 1)
-              lastPerson = remove[0]
-              count = indexOfA - 2
-            }
-          } else  {
-            count = 0
-          }
-          for (let i = 0; i < separate.length; i++) {
-            if (!separate[i].includes('=====')) {
-              newWinnerList.push(separate[i])
-              if(!reverse){
-                count = count + 1
-              }
-            }
-            else {
-              newWinnerList.push(separate[i])
-              if(!reverse){
-                count = 0
-              }
-              if (separate[i] === `=====${label}=====`) {
-                hasSeparate = true
-              }
-            }
-          }
-          if (!hasSeparate) {
-            newWinnerList.push(`=====${label}=====`)
-            drawAmountA = 0
-          } else {
-            drawAmountA = count
-          }
-            drawLabelA.innerText = label
-            nowDrawNumberA.innerText = drawAmountA
-            winnerListA = newWinnerList
+          winnerListA = [header]
         }
-        let removeIndex = winnerNames.indexOf(lastPerson)
-        winnerNames.splice(removeIndex, 1)
-        if (lastPerson.includes('=====')) {
-          toastr.success(`準備抽出第一位幸運兒`)
-        } else {
-          toastr.success(`${lastPerson}已回到天台 準備開飛`)
-        }
+        winnerNames = [header]
+        drawAmountA = 0
+        drawAmountB = 0
+        nowDrawNumberA.innerText = 0
+        nowDrawNumberB.innerText = 0
       }
-
     } else {
-      winnerListA = []
-      winnerListB = []
-      if(nowAwardSide){
-        winnerListB = [`=====${label}=====`]
+      let result
+      if (nowAwardSide) {
+        result = removeLastWinnerFromSection(winnerListB, header)
+        drawAmountB = result.count
+        drawLabelB.innerText = label
+        nowDrawNumberB.innerText = drawAmountB
       } else {
-        winnerListA = [`=====${label}=====`]
+        result = removeLastWinnerFromSection(winnerListA, header)
+        drawAmountA = result.count
+        drawLabelA.innerText = label
+        nowDrawNumberA.innerText = drawAmountA
       }
-      winnerNames = [`=====${label}=====`]
-      drawAmountA = 0
-      drawAmountB = 0
+      if (result.lastPerson.includes('=====')) {
+        toastr.success(`準備抽出第一位幸運兒`)
+      } else {
+        let removeIndex = winnerNames.indexOf(result.lastPerson)
+        if (removeIndex !== -1) {
+          winnerNames.splice(removeIndex, 1)
+        }
+        toastr.success(`${result.lastPerson}已回到天台 準備開飛`)
+      }
     }
     renewWinnerForm(true)
   }
