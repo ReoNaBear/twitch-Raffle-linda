@@ -20,12 +20,6 @@
       <div class="header-spacer" aria-hidden="true"></div>
       <h1 class="site-title" id="siteTitle">阿熊的抽獎小網ʕ•ᴥ•ʔ</h1>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="openSettingsBtn" title="活動與獎項設定" aria-label="開啟活動與獎項設定">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.2 7.2 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96a7.2 7.2 0 0 0 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.2 7.2 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6Z" />
-          </svg>
-          <span>設定</span>
-        </button>
         <button type="button" class="icon-btn icon-btn--danger" id="openResetBtn" title="重置活動資料" aria-label="重置活動資料">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4V1L7 6l5 5V7a5 5 0 1 1-4.9 6H5.08A7 7 0 1 0 17.65 6.35Z" />
@@ -187,60 +181,6 @@
       </button>
     </section>
   </div>
-
-  <!-- Settings Modal -->
-  <dialog class="modal-dialog" id="settingsDialog" aria-labelledby="settingsDialogTitle">
-    <form method="dialog" class="modal-card" id="settingsForm">
-      <div class="modal-header">
-        <h2 id="settingsDialogTitle">活動與獎項設定</h2>
-        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="關閉設定視窗">×</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="form-grid">
-          <label class="form-field">
-            <span>網站標題</span>
-            <input type="text" id="settingTitle" class="field-input" required>
-          </label>
-          <label class="form-field">
-            <span>亂數來源</span>
-            <select id="settingRngMode" class="field-select field-select--full">
-              <option value="random_org">random.org（失敗自動改用本機安全亂數）</option>
-              <option value="crypto">本機安全亂數 crypto（離線可用、零延遲）</option>
-            </select>
-          </label>
-          <label class="form-field">
-            <span>初始畫面賀詞</span>
-            <input type="text" id="settingWelcomeText" class="field-input" required>
-          </label>
-          <label class="form-field">
-            <span>無名單時文字</span>
-            <input type="text" id="settingEmptyText" class="field-input" required>
-          </label>
-          <label class="form-field form-field--full">
-            <span>全部抽完時文字</span>
-            <input type="text" id="settingFallbackText" class="field-input" required>
-          </label>
-        </div>
-
-        <div class="prizes-editor">
-          <div class="prizes-editor-header">
-            <h3>獎項清單</h3>
-            <button type="button" class="action-btn action-btn--soft action-btn--sm" id="addPrizeBtn">＋ 新增獎項</button>
-          </div>
-          <div class="prizes-editor-list" id="prizesEditorList"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="action-btn action-btn--ghost" id="restoreDefaultSettingsBtn">恢復五週年預設</button>
-        <div class="modal-footer-right">
-          <button type="button" class="action-btn action-btn--secondary" id="cancelSettingsBtn">取消</button>
-          <button type="submit" class="action-btn action-btn--primary" id="saveSettingsBtn">儲存設定</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
 
   <!-- Reset Confirmation Modal -->
   <dialog class="modal-dialog modal-dialog--sm" id="resetDialog" aria-labelledby="resetDialogTitle">

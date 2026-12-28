@@ -46,7 +46,6 @@
   let state = loadState();
   let isPlaying = false;
   let isWinnerEditMode = false;
-  let draftPrizes = [];
   let rafId = null;
   let currentDisplayText = state.config.welcomeText;
 
@@ -54,7 +53,6 @@
   const el = {
     toastContainer: document.getElementById('toastContainer'),
     siteTitle: document.getElementById('siteTitle'),
-    openSettingsBtn: document.getElementById('openSettingsBtn'),
     openResetBtn: document.getElementById('openResetBtn'),
 
     rawStatsBadge: document.getElementById('rawStatsBadge'),
@@ -93,19 +91,6 @@
     leverBtn: document.getElementById('leverBtn'),
     leverCaption: document.getElementById('leverCaption'),
 
-    settingsDialog: document.getElementById('settingsDialog'),
-    settingsForm: document.getElementById('settingsForm'),
-    closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-    cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
-    restoreDefaultSettingsBtn: document.getElementById('restoreDefaultSettingsBtn'),
-    settingTitle: document.getElementById('settingTitle'),
-    settingRngMode: document.getElementById('settingRngMode'),
-    settingWelcomeText: document.getElementById('settingWelcomeText'),
-    settingEmptyText: document.getElementById('settingEmptyText'),
-    settingFallbackText: document.getElementById('settingFallbackText'),
-    addPrizeBtn: document.getElementById('addPrizeBtn'),
-    prizesEditorList: document.getElementById('prizesEditorList'),
-
     resetDialog: document.getElementById('resetDialog'),
     closeResetBtn: document.getElementById('closeResetBtn'),
     cancelResetBtn: document.getElementById('cancelResetBtn'),
@@ -123,18 +108,6 @@
       if (!parsed || typeof parsed !== 'object') return base;
 
       if (parsed.config && typeof parsed.config === 'object') {
-        base.config.title = typeof parsed.config.title === 'string' && parsed.config.title.trim()
-          ? parsed.config.title
-          : DEFAULT_CONFIG.title;
-        base.config.welcomeText = typeof parsed.config.welcomeText === 'string' && parsed.config.welcomeText.trim()
-          ? parsed.config.welcomeText
-          : DEFAULT_CONFIG.welcomeText;
-        base.config.emptyText = typeof parsed.config.emptyText === 'string' && parsed.config.emptyText.trim()
-          ? parsed.config.emptyText
-          : DEFAULT_CONFIG.emptyText;
-        base.config.fallbackText = typeof parsed.config.fallbackText === 'string' && parsed.config.fallbackText.trim()
-          ? parsed.config.fallbackText
-          : DEFAULT_CONFIG.fallbackText;
         base.config.rngMode = parsed.config.rngMode === 'crypto' ? 'crypto' : 'random_org';
         if (Array.isArray(parsed.config.prizes) && parsed.config.prizes.length > 0) {
           const validPrizes = parsed.config.prizes
@@ -658,8 +631,9 @@
             const alpha = isCenter ? 1 : Math.max(0, 1 - dist / (maxRows + 0.6));
             if (alpha <= 0.04) continue;
 
-            c.globalAlpha = isCenter ? 1 : alpha * 0.65;
-            c.fillStyle = isCenter || (j === 0 && dist < 0.35) ? '#ffffff' : '#7b5aa0';
+            const isInBand = Math.abs((j + frac) * rowHeight) < curScale * 0.68;
+            c.globalAlpha = isCenter ? 1 : Math.max(0.28, alpha * 0.85);
+            c.fillStyle = isCenter || isInBand ? '#ffffff' : '#6f4c96';
             const fontSize = isCenter ? curScale : Math.max(12, curScale * (0.65 + 0.35 * alpha));
             c.font = `700 ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
             c.fillText(reel[idx], curPositions[i], size.height / 2 + (j + frac) * rowHeight + 1);
@@ -1006,123 +980,6 @@
     }
   }
 
-  function renderPrizesEditor() {
-    el.prizesEditorList.innerHTML = '';
-    draftPrizes.forEach((prize, idx) => {
-      const row = document.createElement('div');
-      row.className = 'prize-editor-row';
-
-      const indexSpan = document.createElement('span');
-      indexSpan.className = 'prize-editor-index';
-      indexSpan.textContent = `${idx + 1}.`;
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'field-input';
-      input.value = prize.name;
-      input.placeholder = '請輸入獎項名稱';
-      input.required = true;
-      input.addEventListener('input', () => {
-        draftPrizes[idx].name = input.value;
-      });
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'prize-row-btn';
-      upBtn.title = '上移';
-      upBtn.textContent = '↑';
-      upBtn.disabled = idx === 0;
-      upBtn.addEventListener('click', () => {
-        [draftPrizes[idx - 1], draftPrizes[idx]] = [draftPrizes[idx], draftPrizes[idx - 1]];
-        renderPrizesEditor();
-      });
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = 'prize-row-btn';
-      downBtn.title = '下移';
-      downBtn.textContent = '↓';
-      downBtn.disabled = idx === draftPrizes.length - 1;
-      downBtn.addEventListener('click', () => {
-        [draftPrizes[idx], draftPrizes[idx + 1]] = [draftPrizes[idx + 1], draftPrizes[idx]];
-        renderPrizesEditor();
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'prize-row-btn prize-row-btn--danger';
-      delBtn.title = '刪除獎項';
-      delBtn.textContent = '×';
-      delBtn.disabled = draftPrizes.length <= 1;
-      delBtn.addEventListener('click', () => {
-        draftPrizes.splice(idx, 1);
-        renderPrizesEditor();
-      });
-
-      row.appendChild(indexSpan);
-      row.appendChild(input);
-      row.appendChild(upBtn);
-      row.appendChild(downBtn);
-      row.appendChild(delBtn);
-      el.prizesEditorList.appendChild(row);
-    });
-  }
-
-  function openSettings() {
-    el.settingTitle.value = state.config.title;
-    el.settingRngMode.value = state.config.rngMode;
-    el.settingWelcomeText.value = state.config.welcomeText;
-    el.settingEmptyText.value = state.config.emptyText;
-    el.settingFallbackText.value = state.config.fallbackText;
-    draftPrizes = state.config.prizes.map((p) => ({ ...p }));
-    renderPrizesEditor();
-    openModal(el.settingsDialog);
-  }
-
-  function saveSettings(evt) {
-    evt.preventDefault();
-    const cleanedPrizes = draftPrizes
-      .map((p) => ({ id: p.id, name: p.name.trim() }))
-      .filter((p) => p.name);
-
-    if (cleanedPrizes.length === 0) {
-      showToast('至少需要保留一個獎項', 'error');
-      return;
-    }
-
-    const oldWelcome = state.config.welcomeText;
-    state.config = {
-      title: el.settingTitle.value.trim() || DEFAULT_CONFIG.title,
-      rngMode: el.settingRngMode.value === 'crypto' ? 'crypto' : 'random_org',
-      welcomeText: el.settingWelcomeText.value.trim() || DEFAULT_CONFIG.welcomeText,
-      emptyText: el.settingEmptyText.value.trim() || DEFAULT_CONFIG.emptyText,
-      fallbackText: el.settingFallbackText.value.trim() || DEFAULT_CONFIG.fallbackText,
-      prizes: cleanedPrizes,
-    };
-
-    const validIds = new Set(cleanedPrizes.map((p) => p.id));
-    for (const id of Object.keys(state.winnersByPrize)) {
-      if (!validIds.has(id)) {
-        delete state.winnersByPrize[id];
-      }
-    }
-    state.drawHistory = state.drawHistory.filter((item) => validIds.has(item.prizeId));
-    if (!validIds.has(state.selectedPrizeId)) {
-      state.selectedPrizeId = cleanedPrizes[0].id;
-    }
-
-    saveState();
-    renderHeader();
-    renderAwardSelect();
-    renderWinners();
-    renderParticipants();
-    if (currentDisplayText === oldWelcome) {
-      renderStaticText(state.config.welcomeText);
-    }
-    closeModal(el.settingsDialog);
-    showToast('已儲存活動與獎項設定', 'success');
-  }
-
   function bindEvents() {
     // Converter
     el.convertBtn.addEventListener('click', () => convertParticipants(true));
@@ -1201,46 +1058,6 @@
       renderWinners();
     });
     el.leverBtn.addEventListener('click', play);
-
-    // Settings dialog
-    el.openSettingsBtn.addEventListener('click', openSettings);
-    el.closeSettingsBtn.addEventListener('click', () => closeModal(el.settingsDialog));
-    el.cancelSettingsBtn.addEventListener('click', () => closeModal(el.settingsDialog));
-    el.settingsForm.addEventListener('submit', saveSettings);
-    el.addPrizeBtn.addEventListener('click', () => {
-      const used = new Set(draftPrizes.map((p) => p.id));
-      let nextId = '';
-      for (let code = 65; code <= 90; code += 1) {
-        const ch = String.fromCharCode(code);
-        if (!used.has(ch)) {
-          nextId = ch;
-          break;
-        }
-      }
-      if (!nextId) {
-        let n = 1;
-        while (used.has(`P${n}`)) n += 1;
-        nextId = `P${n}`;
-      }
-      draftPrizes.push({ id: nextId, name: '' });
-      renderPrizesEditor();
-      const inputs = el.prizesEditorList.querySelectorAll('input');
-      if (inputs.length > 0) inputs[inputs.length - 1].focus();
-    });
-    el.restoreDefaultSettingsBtn.addEventListener('click', () => {
-      const defaults = cloneDefaultConfig();
-      el.settingTitle.value = defaults.title;
-      el.settingRngMode.value = defaults.rngMode;
-      el.settingWelcomeText.value = defaults.welcomeText;
-      el.settingEmptyText.value = defaults.emptyText;
-      el.settingFallbackText.value = defaults.fallbackText;
-      draftPrizes = defaults.prizes;
-      renderPrizesEditor();
-      showToast('已帶入五週年預設值，請按「儲存設定」生效', 'info');
-    });
-    el.settingsDialog.addEventListener('click', (evt) => {
-      if (evt.target === el.settingsDialog) closeModal(el.settingsDialog);
-    });
 
     // Reset dialog
     el.openResetBtn.addEventListener('click', () => openModal(el.resetDialog));
